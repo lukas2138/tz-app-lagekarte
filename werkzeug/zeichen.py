@@ -23,10 +23,11 @@ QUELLE = Path(sys.argv[1])
 ZIEL = Path(__file__).resolve().parent.parent / 'src' / 'zeichen.json'
 FARBEN = json.loads((QUELLE / 'themes/default.json').read_text())
 
-# Kategorien in der Reihenfolge der Auswahl. „Schadenskonten“ fehlt: den Nummernmarker zeichnet die App selbst.
+# Kategorien in der Reihenfolge der Auswahl. Der rote Nummernmarker eines übernommenen
+# Schadenkontos gehört nicht dazu, ihn zeichnet die App selbst.
 KATEGORIEN = [
     'THW_Einheiten', 'THW_Fahrzeuge', 'THW_Personen', 'THW_Gebäude', 'Führungsstellen', 'Einrichtungen',
-    'Schäden', 'Gefahren', 'Maßnahmen', 'Personen', 'Gebäude', 'Sonstiges', 'Einheiten', 'Fahrzeuge',
+    'Schadenskonten', 'Schäden', 'Gefahren', 'Maßnahmen', 'Personen', 'Gebäude', 'Sonstiges', 'Einheiten', 'Fahrzeuge',
     'Feuerwehr_Einheiten', 'Feuerwehr_Fahrzeuge', 'Feuerwehr_Personen', 'Feuerwehr_Gebäude',
     'Rettungswesen_Einheiten', 'Rettungswesen_Fahrzeuge', 'Rettungswesen_Personen', 'Rettungswesen_Einrichtungen',
     'Katastrophenschutz_Einheiten', 'Katastrophenschutz_Fahrzeuge', 'Katastrophenschutz_Gebäude',
@@ -210,10 +211,19 @@ def umwandeln(datei):
     return formen, b
 
 
+def dateien(k):
+    ordner = QUELLE / 'symbols' / k
+    if k != 'Schadenskonten': return sorted(ordner.glob('*.j2'))
+    # Unterordner je Farbe; Schadenskonto und Schadensstelle, erst ohne Nummer, dann 1 bis 20 in Zahlenfolge
+    nummer = lambda d: int((re.search(r'_(\d+)$', d.stem) or [0, 0])[1])
+    return [d for f in ('rot', 'gelb', 'weiß') for d in sorted((ordner / f).glob('*.j2'), key=lambda d: (d.stem.split('_')[0], nummer(d)))]
+
+
 aus = []
 for k in KATEGORIEN:
-    for datei in sorted((QUELLE / 'symbols' / k).glob('*.j2')):
-        if f'{k}/{datei.stem}' in ENTFALLEN: continue
+    for datei in dateien(k):
+        kennung = str(datei.relative_to(QUELLE / 'symbols').with_suffix(''))
+        if kennung in ENTFALLEN: continue
         # „Bedingung …“ sind dehnbare Vorlagen für Fernmeldeskizzen (512 x 256), keine Kartenzeichen
         if datei.stem.startswith('Bedingung'): continue
         f, b = umwandeln(datei)
@@ -221,6 +231,9 @@ for k in KATEGORIEN:
         # Führungsstellen heißen in der Vorlage nur „EL“, „UEAL“ … – angezeigt wird ihr ausgeschriebener Titel.
         titel = re.search(r'<title>(.*?)</title>', datei.read_text())
         name = titel[1].strip() if k == 'Führungsstellen' and titel else datei.stem.replace('_', ' ').replace('Wassser', 'Wasser')
-        aus.append({'id': f'{k}/{datei.stem}', 'k': k, 'n': name, 'b': b, 'f': f})
+        if k == 'Schadenskonten':
+            art, _, nr = datei.stem.partition('_')
+            name = f'{art} {datei.parent.name} {nr}'.strip()
+        aus.append({'id': kennung, 'k': k, 'n': name, 'b': b, 'f': f})
 ZIEL.write_text(json.dumps(aus, ensure_ascii=False, separators=(',', ':')) + '\n')
 print(f'{len(aus)} Zeichen, {ZIEL.stat().st_size // 1024} KB')

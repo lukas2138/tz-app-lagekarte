@@ -61,7 +61,9 @@ export function suchen(text: string, kategorie: string): Zeichen[] {
   };
   return alle
     .filter((z) => {
-      const heu = `${z.n} ${z.id.replace(/[_/]/g, ' ')}`.toLowerCase();
+      const name = `${z.n} ${z.id.replace(/[_/]/g, ' ')}`.toLowerCase();
+      // die App schreibt „Schadenkonto“, die Zeichen heißen „Schadenskonto“: beides finden
+      const heu = `${name} ${name.replace(/schadens/g, 'schaden')}`;
       return begriffe.every((b) => heu.includes(b));
     })
     .sort((a, b) => rang(a) - rang(b));

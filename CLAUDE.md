@@ -33,6 +33,7 @@ PDF-Ausgabe, Übernahme, Übergabe, Grenzen oder Verhalten **wird `anleitung.htm
   in der PDF als eingebettete Datei `tz-lagekarte.json`. Eingelesene Lagen bekommen eine neue Kennung und überschreiben nie eine vorhandene.
 - `geaendert` ist der angezeigte „Stand (DTG)“: nur inhaltliche Änderungen setzen ihn, nicht Ansicht oder Wetter (`sichern(false)` in `src/main.ts`).
 - `src/zeichen.json` wird mit `werkzeug/zeichen.py` erzeugt und nicht von Hand geändert. Kennungen stehen in gespeicherten Daten: nicht umbenennen.
+- Kategorie „Schadenskonten“ (Issue #2): Kennung mit Farbe, z. B. `Schadenskonten/rot/Schadensstelle_2`. Reine Kartenzeichen, unabhängig vom Nummernmarker.
 - `src/quellen/*.ts` sind Kopien der `typen.ts` der sendenden Apps, `src/blatt.ts` die des Blatts aus tz-app-schadenkonten. Änderungen dort hier nachziehen.
 
 ## Schnittstelle: Empfang aus Schadenkonten, Memo, Kräfteübersicht, Führungsharke

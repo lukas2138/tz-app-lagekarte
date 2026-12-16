@@ -11,7 +11,7 @@ Die ausführliche Bedienungsanleitung steht in der App unter **„Anleitung“**
 **Sie wird bei jeder Änderung der App mit angepasst** (siehe `CLAUDE.md`).
 
 - **Karte**: OpenStreetMap oder basemap.de, UTM-Passkreuze, Nordpfeil, Maßstab, Suche nach Adresse oder Koordinate.
-- **Folie**: 866 taktische Zeichen, Linien (auch als Pfeil), Flächen, Einsatzraum, Kreise, Texte; Messen; Rückgängig.
+- **Folie**: 992 taktische Zeichen, Linien (auch als Pfeil), Flächen, Einsatzraum, Kreise, Texte; Messen; Rückgängig.
 - **Übernahme** aus Schadenkonten, Memo, Kräfteübersicht und Führungsharke: per Knopf auf demselben Gerät, von einem anderen Gerät (kurzer Code oder ohne Internet), als PDF, Datei, Link oder QR-Code.
 - **Nummernmarker** für Schadenkonten, von Hand gesetzt; bei erneuter Übergabe bleibt der Marker.
 - **Wetter** am Einsatzort vom Deutschen Wetterdienst über Bright Sky, auch von Hand.
