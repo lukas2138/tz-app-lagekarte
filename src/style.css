@@ -508,3 +508,4 @@ button.l-feld strong { white-space: normal; max-width: 26rem; }
 .koppel-schritt .qr { width: min(300px, 72vw); }
 .koppel-frist { text-align: center; color: var(--grau); font-size: .85rem; }
 #of-text { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+#konten > .leer, #memos > .leer { grid-column: 1 / -1; }
