@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lagekarte – TZ-App</title>
+  <meta name="description" content="Lagekarte mit taktischen Zeichen auf OpenStreetMap und basemap.de – Schadenkonten, Memos, Kräfteübersicht und Führungsharke übernehmen, PDF in DIN A3. Daten bleiben lokal im Browser.">
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body class="app">
+  <header class="kopf">
+    <button class="knopf-start" id="btn-lagen" aria-label="Lagen: neu, öffnen, sichern" title="Lagen: neu, öffnen, sichern">☰<span class="nur-breit">&nbsp;Lagen</span></button>
+    <a class="knopf-start" id="btn-apps" href="https://lukas2138.github.io/tz-app-startseite/" title="Zur Übersicht aller TZ-Apps">←&nbsp;<span class="nur-breit">Alle </span>Apps</a>
+    <a class="knopf-start" id="btn-anleitung" href="anleitung.html" title="Anleitung: Nutzung und Möglichkeiten der App"><span class="nur-breit">Anleitung</span><span class="nur-schmal">?</span></a>
+    <h1>Lagekarte</h1>
+    <span class="kopf-hinweis">Daten bleiben lokal auf diesem Gerät</span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+  </header>
+
+  <nav class="werkzeuge" aria-label="Werkzeuge">
+    <div>
+    <button class="knopf" data-werkzeug="auswahl">Auswählen</button>
+    <button class="knopf" id="btn-zeichen" data-werkzeug="zeichen">Zeichen</button>
+    <button class="knopf" data-werkzeug="linie">Linie</button>
+    <button class="knopf" data-werkzeug="flaeche">Fläche</button>
+    <button class="knopf" data-werkzeug="raum">Einsatzraum</button>
+    <button class="knopf" data-werkzeug="kreis">Kreis</button>
+    <button class="knopf" data-werkzeug="text">Text</button>
+    <button class="knopf" data-werkzeug="messen">Messen</button>
+    <button class="knopf" id="btn-folie" aria-pressed="true" title="Folie ein- oder ausblenden">Folie</button>
+    <button class="knopf" id="btn-zurueck" title="Letzte Änderung rückgängig machen (Strg+Z)" disabled>↶ Rückgängig</button>
+    </div>
+    <div>
+    <button class="knopf" id="btn-geraete">⇆ Geräte verbinden <span id="geraete-zahl"></span></button>
+    <button class="knopf" id="btn-einlesen">⤒ Einlesen</button>
+    <button class="knopf" id="btn-pdf">⤓ PDF</button>
+    <button class="knopf" id="btn-verbinden">⇆ <span id="btn-verbinden-text">Mit ETB verbinden</span></button>
+    <button class="knopf primaer" id="btn-etb">→ An ETB übergeben</button>
+    </div>
+  </nav>
+
+  <section class="post" id="post" hidden aria-labelledby="post-titel">
+    <h2 id="post-titel">Posteingang (<span id="post-zahl">0</span>)</h2>
+    <button class="knopf primaer" id="btn-post-alle">Alle übernehmen</button>
+    <ul class="post-liste" id="post-liste"></ul>
+  </section>
+
+  <main class="tafel">
+    <section class="leiste" aria-label="Einsatz, Wetter, Stand, Stärke">
+      <label class="l-einsatz"><span>Einsatzbezeichnung</span><input id="f-einsatz" autocomplete="off" maxlength="120" placeholder="Einsatz eintragen"></label>
+      <label class="l-uebung"><input type="checkbox" id="f-uebung"> Übung</label>
+      <button class="l-feld" id="btn-wetter"><span id="w-kopf">Wetter am Einsatzort</span><strong id="w-text">eintragen</strong></button>
+      <div class="l-feld"><span>Stand (DTG)</span><strong id="stand"></strong></div>
+      <div class="l-feld"><span>Stärke an der Einsatzstelle</span><strong id="staerke">–</strong></div>
+    </section>
+
+    <aside class="spalte links">
+      <section class="kasten"><header><h2>Führungsharke</h2><small id="harke-stand"></small></header><div id="harke"></div></section>
+      <section class="kasten"><header><h2>Kräfteübersicht</h2><small id="kraefte-stand"></small></header><div id="kraefte"></div></section>
+    </aside>
+
+    <section class="detailkarte" aria-labelledby="karten-titel">
+      <header>
+        <h2 id="karten-titel">Detailkarte mit Folie</h2>
+        <form id="suche" role="search"><input id="f-suche" type="search" autocomplete="off" placeholder="Adresse oder Koordinate" aria-label="Adresse oder Koordinate suchen"><button class="knopf" type="submit">Suchen</button></form>
+        <button class="knopf" id="btn-standort" title="Karte auf den eigenen Standort stellen">◎ Standort</button>
+        <label class="hg">Karte <select id="f-karte"><option value="osm">OpenStreetMap</option><option value="basemap">basemap.de</option></select></label>
+      </header>
+      <div class="karten-rahmen">
+        <div id="karte"></div>
+        <div class="nordpfeil" aria-label="Norden ist oben"><b>N</b><svg viewBox="-15 -15 30 30" aria-hidden="true"><circle r="14" fill="#fff" stroke="#111"/><path d="M0 -11L5 7L0 3.5L-5 7Z" fill="#111"/></svg></div>
+        <div class="karten-hinweis" id="karten-hinweis" hidden><span id="kh-text"></span><button class="knopf klein primaer" id="kh-fertig">Fertig</button><button class="knopf klein" id="kh-abbrechen">Abbrechen</button></div>
+        <ul class="suchtreffer" id="suchtreffer" hidden></ul>
+        <form class="eigenschaften" id="eigenschaften" hidden>
+          <header><strong id="e-name"></strong><button class="knopf-flach" type="button" id="e-zu" aria-label="Schließen">✕</button></header>
+          <label class="feld">Beschriftung<textarea id="e-text" rows="1" maxlength="500"></textarea></label>
+          <label class="feld" id="e-groesse-feld">Größe<input id="e-groesse" type="range" min="24" max="240" step="4"></label>
+          <label class="feld" id="e-dreh-feld">Drehung <output id="e-dreh-wert"></output><input id="e-dreh" type="range" min="-180" max="180" step="5"></label>
+          <label class="feld" id="e-radius-feld">Radius in m<input id="e-radius" type="number" min="1" max="500000" step="1"></label>
+          <fieldset class="farben" id="e-farben"><legend>Farbe</legend></fieldset>
+          <label class="schalter" id="e-strich-feld"><input type="checkbox" id="e-strich"> gestrichelt</label>
+          <label class="schalter" id="e-pfeil-feld"><input type="checkbox" id="e-pfeil"> Pfeil am Ende</label>
+          <p class="hinweis merke" id="e-mass"></p>
+          <div class="aktionen"><button class="knopf klein" type="button" id="e-tausch">Zeichen tauschen</button><button class="knopf klein" type="button" id="e-doppelt">Duplizieren</button><button class="knopf klein gefahr" type="button" id="e-weg">Löschen</button></div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="spalte rechts">
+      <header><h2 id="konten-titel">Schadenskonten</h2><small id="konten-offen" hidden></small></header>
+      <div id="konten"></div>
+    </aside>
+
+    <div class="unten">
+      <section class="u-memo"><h2>Memo</h2><div id="memos"></div></section>
+      <section class="u-termine"><header><h2>Wichtig / Termine</h2><button class="knopf klein" id="btn-termin">+ Eintrag</button></header><ul id="termine"></ul></section>
+      <section class="u-legende"><h2>Legende</h2><ul id="legende"></ul></section>
+    </div>
+  </main>
+
+  <dialog id="dlg-lagen" class="dialog dialog-mittel">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Lagen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <ul class="lagen-liste" id="lagen"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="btn-sichern">⤓ Alle als Datei sichern</button>
+      <button class="knopf primaer" id="btn-neu">+ Neue Lage</button>
+    </div>
+    <p class="hinweis">Eine gesicherte Lage (Datei oder PDF der Lagekarte) kommt über „⤒ Einlesen“ zurück, immer als zusätzliche Lage.</p>
+  </dialog>
+
+  <dialog id="dlg-loeschen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Lage vom Gerät löschen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p>Die Lage „<strong id="loeschen-name"></strong>“ wird mit Folie, Terminen und allen übernommenen Daten von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</p>
+    <p class="hinweis">Vorher als PDF oder Datei sichern. In den anderen Apps bleiben Schadenkonten, Memos, Kräfteübersicht und Führungsharke erhalten.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="loeschen-abbrechen">Abbrechen</button>
+      <button class="knopf gefahr-voll" id="loeschen-ok">Löschen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-zeichen" class="dialog">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Taktisches Zeichen wählen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <div class="zeichen-filter">
+      <input type="search" id="z-suche" placeholder="Suchen, z. B. Bergungsgruppe, Bereitstellungsraum, Gefahr Gas" aria-label="Zeichen suchen" autocomplete="off">
+      <select id="z-kategorie" aria-label="Kategorie"></select>
+    </div>
+    <div class="zeichen-raster" id="z-raster"></div>
+    <p class="hinweis merke" id="z-stand"></p>
+  </dialog>
+
+  <dialog id="dlg-wetter" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Wetter am Einsatzort</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis" id="wd-ort"></p>
+    <button class="knopf" id="wd-laden">Aus dem Internet laden</button>
+    <p class="qrl-status" id="wd-status" role="status"></p>
+    <form id="wd-form" class="koppel-form">
+      <h3 class="dialog-zwischen">Von Hand eintragen</h3>
+      <label class="feld">Wetter<input id="wd-text" maxlength="120" autocomplete="off" placeholder="z. B. 4 °C, Regen, Wind SW 6 Bft"></label>
+      <p class="hinweis merke">Ein von Hand eingetragenes Wetter wird nicht überschrieben, bis du es wieder aus dem Internet lädst.</p>
+      <div class="aktionen dialog-fuss"><button class="knopf primaer" type="submit">Übernehmen</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-einlesen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Daten einlesen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">PDF, Sicherungsdatei oder QR-Code aus „Schadenkonten“, „Memo“, „Kräfteübersicht“, „Führungsharke“ oder eine PDF bzw. Datei der Lagekarte. Schon Vorhandenes wird aktualisiert, Marker bleiben an ihrer Stelle.</p>
+    <div class="aktionen">
+      <label class="knopf primaer">🗎 Datei, PDF oder Bild wählen<input type="file" id="ei-datei" accept=".pdf,application/pdf,.json,application/json,image/*" multiple hidden></label>
+      <button class="knopf" id="ei-kamera-btn">📷 Kamera starten</button>
+    </div>
+    <div class="kamera" id="ei-kamera" hidden>
+      <video id="ei-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <label class="feld">Link einfügen oder mit dem Handscanner scannen
+      <input id="ei-text" autocomplete="off" spellcheck="false">
+    </label>
+    <p class="qrl-status" id="ei-status" role="status"></p>
+    <ul class="qrl-liste" id="ei-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="ei-schliessen">Schließen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-blatt" class="dialog dialog-mittel">
+    <form method="dialog" class="dialog-kopf">
+      <h2 id="blatt-titel">Schadenkonto</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <div class="blatt" id="blatt"></div>
+  </dialog>
+
+  <dialog id="dlg-geraete" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Geräte verbinden</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">Auf dem anderen Gerät in der App „Schadenkonten“, „Memo“, „Kräfteübersicht“ oder „Führungsharke“ „⇆ Mit Lagekarte verbinden“ tippen und diesen Code eingeben. Beide Geräte brauchen Internet. Jede App wird einmal verbunden.</p>
+    <div class="koppel-code" id="gv-code-feld">
+      <output id="gv-code">––– – –––</output>
+      <small id="gv-rest"></small>
+      <button class="knopf" id="gv-neu">Neuer Code</button>
+    </div>
+    <div class="koppel-anfrage" id="gv-anfrage" hidden>
+      <p><strong id="gv-anfrage-name"></strong> (App <span id="gv-anfrage-app"></span>) möchte sich verbinden und darf dann Übergaben in den Posteingang legen.</p>
+      <div class="aktionen">
+        <button class="knopf" id="gv-ablehnen">Ablehnen</button>
+        <button class="knopf primaer" id="gv-zulassen">Zulassen</button>
+      </div>
+    </div>
+    <p class="qrl-status" id="gv-status" role="status"></p>
+    <div class="aktionen">
+      <button class="knopf" id="gv-offline">Ohne Internet koppeln</button>
+    </div>
+    <h3 class="dialog-zwischen">Verbundene Geräte</h3>
+    <p class="hinweis" id="gv-tab" hidden>Die Lagekarte ist mehrfach geöffnet. Die Verbindung hält ein anderer Tab; Übergaben erscheinen trotzdem auch hier.</p>
+    <p class="hinweis teilen-warnung" id="gv-netz" hidden>Der Vermittlungsdienst ist gerade nicht erreichbar (Internetverbindung?). Neue Verbindungen sind erst danach wieder möglich.</p>
+    <ul class="geraete-liste" id="gv-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="gv-schliessen">Schließen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-offline" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Ohne Internet koppeln</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">Beide Geräte müssen im selben WLAN sein. Auf dem anderen Gerät in der App „⇆ Mit Lagekarte verbinden“ und dann „Ohne Internet koppeln“ tippen.</p>
+    <section class="koppel-schritt" id="of-schritt-lesen">
+      <h3 class="dialog-zwischen">1. Code des anderen Geräts einlesen</h3>
+      <div class="kamera" id="of-kamera" hidden>
+        <video id="of-video" playsinline muted></video>
+        <div class="kamera-rahmen"></div>
+      </div>
+      <div class="aktionen">
+        <button class="knopf" id="of-kamera-btn">📷 Kamera starten</button>
+        <label class="knopf">🗎 Datei oder Bild wählen<input type="file" id="of-datei" accept=".txt,text/plain,image/*" hidden></label>
+      </div>
+      <label class="feld">Handscanner: hier hineintippen und scannen
+        <input id="of-text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <p class="qrl-status" id="of-status" role="status"></p>
+    </section>
+    <section class="koppel-schritt" id="of-schritt-zeigen" hidden>
+      <h3 class="dialog-zwischen">2. Diese Antwort auf dem anderen Gerät einlesen</h3>
+      <p><strong id="of-name"></strong> (App <span id="of-app"></span>) wartet auf diesen Code. Diese Lagekarte geöffnet lassen.</p>
+      <div class="qr qr-klein" id="of-qr"></div>
+      <button class="knopf" id="of-speichern">⤓ Als Datei speichern</button>
+      <p class="koppel-frist" id="of-frist"></p>
+    </section>
+    <p class="qrl-status" id="of-ergebnis" role="status"></p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="of-neu">Neu beginnen</button>
+      <button class="knopf" id="of-schliessen">Schließen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-verwerfen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Aus dem Posteingang verwerfen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p>„<strong id="vw-name"></strong>“ wird verworfen, ohne in die Lagekarte übernommen zu werden. Auf dem sendenden Gerät bleibt das Original erhalten.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="vw-abbrechen">Abbrechen</button>
+      <button class="knopf gefahr-voll" id="vw-ok">Verwerfen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-verbinden" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Mit ETB verbinden</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <form id="kv-form" class="koppel-form">
+      <div id="kv-neu" class="koppel-form">
+        <p class="hinweis">Im Einsatztagebuch auf dem anderen Gerät „⇆ Geräte verbinden“ tippen (auf dem Handy unter ☰) und den dort angezeigten Code hier eingeben. Beide Geräte brauchen Internet.</p>
+        <label class="feld">Code
+          <input id="kv-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7M-4PX">
+        </label>
+        <label class="feld">Name dieses Geräts (steht dann im Einsatztagebuch)
+          <input id="kv-name" autocomplete="off" maxlength="40" placeholder="z. B. PC Lagekarte">
+        </label>
+        <button class="knopf primaer" id="kv-ok" type="submit">Verbinden</button>
+      </div>
+    </form>
+    <div id="kv-da" hidden>
+      <p>Gekoppelt mit dem <strong>Einsatztagebuch<span id="kv-einsatz"></span></strong> auf einem anderen Gerät. Dort heißt dieses Gerät „<span id="kv-geraet"></span>“.</p>
+    </div>
+    <p class="qrl-status" id="kv-status" role="status"></p>
+    <div class="aktionen">
+      <button class="knopf" id="kv-offline">Ohne Internet koppeln</button>
+    </div>
+    <div class="aktionen" id="kv-aktionen">
+      <button class="knopf" id="kv-erneut" hidden>Erneut versuchen</button>
+      <button class="knopf" id="kv-lokal">Auf diesem Gerät übergeben</button>
+      <button class="knopf gefahr" id="kv-trennen">Verbindung trennen</button>
+    </div>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="kv-schliessen">Schließen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-etb-offline" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Ohne Internet mit dem ETB koppeln</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">Beide Geräte müssen im selben WLAN sein. Diese App geöffnet lassen und nicht neu laden, bis die Verbindung steht.</p>
+    <section class="koppel-schritt">
+      <h3 class="dialog-zwischen">1. Diesen Code im Einsatztagebuch einlesen</h3>
+      <p class="hinweis">Dort „⇆ Geräte verbinden“ und dann „Ohne Internet koppeln“ tippen.</p>
+      <div class="qr qr-klein" id="eo-qr"></div>
+      <button class="knopf" id="eo-speichern">⤓ Als Datei speichern</button>
+    </section>
+    <section class="koppel-schritt">
+      <h3 class="dialog-zwischen">2. Antwort des Einsatztagebuchs einlesen</h3>
+      <div class="kamera" id="eo-kamera" hidden>
+        <video id="eo-video" playsinline muted></video>
+        <div class="kamera-rahmen"></div>
+      </div>
+      <div class="aktionen">
+        <button class="knopf" id="eo-kamera-btn">📷 Kamera starten</button>
+        <label class="knopf">🗎 Datei oder Bild wählen<input type="file" id="eo-datei" accept=".txt,text/plain,image/*" hidden></label>
+      </div>
+      <label class="feld">Handscanner: hier hineintippen und scannen
+        <input id="eo-text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <p class="qrl-status" id="eo-status" role="status"></p>
+    </section>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="eo-neu">Neu beginnen</button>
+      <button class="knopf" id="eo-schliessen">Schließen</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="meldung" role="status" aria-live="polite"></div>
+
+  <footer class="fuss">
+    Taktische Zeichen: <a href="https://github.com/jonas-koeritz/Taktische-Zeichen" target="_blank" rel="noopener">Jonas Köritz – Taktische-Zeichen</a>, CC0 / CC BY 4.0 ·
+    Wetter: <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a> über <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a> ·
+    <a href="https://github.com/lukas2138/tz-app-lagekarte" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="anleitung.html">Anleitung</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>

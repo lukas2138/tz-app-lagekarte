@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anleitung – Lagekarte</title>
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/thema.ts"></script>
+</head>
+<body class="anleitung-druck">
+  <!--
+    PFLEGEHINWEIS: Diese Anleitung beschreibt den aktuellen Stand der App.
+    Bei JEDER Änderung an Funktionen, Bedienung, Knöpfen, Texten, PDF-Ausgabe oder Weitergabe
+    ist diese Datei im selben Commit mit anzupassen (siehe CLAUDE.md).
+  -->
+  <header class="kopf">
+    <a class="knopf-start" href="./">←&nbsp;Zur App</a>
+    <a class="knopf-start nur-breit" href="https://lukas2138.github.io/tz-app-startseite/">Alle Apps</a>
+    <h1>Anleitung</h1>
+    <span style="margin-left:auto"></span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+    <button class="knopf-start" onclick="window.print()">⎙<span class="nur-breit">&nbsp;Drucken</span></button>
+  </header>
+
+  <main class="textseite anleitung">
+    <section class="karte">
+      <h2>Inhalt</h2>
+      <ol class="inhalt">
+        <li><a href="#ueberblick">Überblick</a></li>
+        <li><a href="#kopfzeile">Einsatz, Wetter, Stand und Stärke</a></li>
+        <li><a href="#karte">Detailkarte</a></li>
+        <li><a href="#uebernehmen">Daten aus den anderen Apps übernehmen</a></li>
+        <li><a href="#konten">Schadenkonten auf der Karte</a></li>
+        <li><a href="#termine">Wichtig / Termine</a></li>
+        <li><a href="#geraete">Andere Geräte verbinden</a></li>
+        <li><a href="#pdf">PDF</a></li>
+        <li><a href="#etb">Übergabe an das Einsatztagebuch</a></li>
+        <li><a href="#lagen">Mehrere Lagen, Sicherung, Löschen</a></li>
+        <li><a href="#darstellung">Darstellung hell/dunkel</a></li>
+        <li><a href="#wichtig">Wichtig zu wissen</a></li>
+      </ol>
+    </section>
+
+    <section class="karte" id="ueberblick">
+      <h2>1. Überblick</h2>
+      <p>Die App führt die <strong>Lagekarte</strong> eines Einsatzes am Bildschirm: in der Mitte die Detailkarte mit Folie, links Führungsharke und Kräfteübersicht,
+        rechts die Schadenkonten, unten Memos, wichtige Punkte mit Terminen und die Legende. Oben stehen Einsatz, Wetter, Stand und Stärke.</p>
+      <ul>
+        <li>Schadenkonten, Memos, Kräfteübersicht und Führungsharke werden in ihren eigenen Apps geführt und hier nur
+          <a href="#uebernehmen">übernommen</a>. Das passiert nur auf Knopfdruck, nie von selbst.</li>
+        <li>Zeichen, Linien, Flächen und Texte auf der Karte sowie „Wichtig / Termine“ werden direkt hier eingetragen.</li>
+        <li>Ein Zwischenstand lässt sich als <a href="#pdf">PDF</a> speichern und an das <a href="#etb">Einsatztagebuch</a> übergeben.</li>
+        <li>Gespeichert wird laufend und nur <strong>lokal auf dem Gerät</strong> im Browser. Es gibt kein Login und keinen eigenen Server. Welche Dienste die App
+          für Karte, Wetter und Suche abruft, steht unter <a href="#wichtig">Wichtig zu wissen</a>.</li>
+        <li>Gedacht ist die App für einen PC mit großem Bildschirm. Auf kleinen Bildschirmen stehen die Bereiche untereinander.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="kopfzeile">
+      <h2>2. Einsatz, Wetter, Stand und Stärke</h2>
+      <ul>
+        <li><strong>Einsatzbezeichnung:</strong> in das blaue Feld tippen. Mit <strong>„Übung“</strong> wird die Lagekarte auch in der PDF als Übung gekennzeichnet.</li>
+        <li><strong>Wetter:</strong> kommt von selbst aus dem Internet (Deutscher Wetterdienst), und zwar für die Mitte des Einsatzraums; ist keiner eingezeichnet, für
+          die Mitte der Karte. Es wird alle 15 Minuten geprüft. In Klammern steht die Uhrzeit der Messung. Gemessen wird an der nächsten Wetterstation, sie kann einige
+          Kilometer entfernt liegen.</li>
+        <li>Auf das Wetter tippen öffnet ein Fenster: <strong>„Aus dem Internet laden“</strong> holt es sofort neu, im Feld darunter lässt es sich
+          <strong>von Hand eintragen</strong>. Ein eigener Eintrag ist als solcher gekennzeichnet und wird nicht überschrieben.</li>
+        <li><strong>Stand (DTG):</strong> Zeitpunkt der letzten inhaltlichen Änderung als Datum-Zeit-Gruppe <code>TThhmmMMMJJ</code>, z. B. 16<strong>1534</strong>DEZ26.
+          Verschieben der Karte und neues Wetter ändern ihn nicht.</li>
+        <li><strong>Stärke an der Einsatzstelle:</strong> Summe der Kräfte, die laut Kräfteübersicht an der Einsatzstelle sind. Kräfte auf dem Marsch und angeforderte zählen nicht mit.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="karte">
+      <h2>3. Detailkarte</h2>
+      <ul>
+        <li><strong>Bewegen:</strong> Karte ziehen, mit dem Mausrad oder + und − vergrößern. <strong>„◎ Standort“</strong> springt zum Standort des Geräts (der Browser fragt vorher).</li>
+        <li><strong>„Suchen“:</strong> Adresse oder Koordinate eingeben. Koordinaten gehen als UTM, z. B. <code>32U 568500 5803500</code>, oder in Grad, z. B. <code>52.3749, 9.9748</code>, auch ohne Internet.</li>
+        <li><strong>Karte:</strong> OpenStreetMap oder basemap.de (amtliche Karte von Bund und Ländern). Die Folie bleibt beim Wechsel erhalten.</li>
+        <li><strong>Passkreuze</strong> mit UTM-Koordinaten, Nordpfeil und Maßstabsleiste passen sich dem Ausschnitt an.</li>
+      </ul>
+      <h3>Zeichnen</h3>
+      <table class="vergleich">
+        <thead><tr><th>Knopf</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td>Auswählen</td><td>Vorhandenes antippen, verschieben und ändern</td></tr>
+          <tr><td>Zeichen</td><td>taktisches Zeichen suchen und wählen, dann auf die Karte tippen. Zuletzt verwendete stehen beim nächsten Mal zuerst.</td></tr>
+          <tr><td>Linie</td><td>Punkte nacheinander antippen, dann „Fertig“. Auf Wunsch gestrichelt und mit Pfeil.</td></tr>
+          <tr><td>Fläche</td><td>Eckpunkte antippen, dann „Fertig“</td></tr>
+          <tr><td>Einsatzraum</td><td>wie Fläche, aber als Grenze des Einsatzraums dargestellt. Seine Mitte bestimmt den Ort für das Wetter.</td></tr>
+          <tr><td>Kreis</td><td>erst den Mittelpunkt, dann den Rand antippen. Der Radius lässt sich danach in Metern eintragen, z. B. für einen Absperrbereich.</td></tr>
+          <tr><td>Text</td><td>freier Text auf der Karte</td></tr>
+          <tr><td>Messen</td><td>Entfernung zwischen Punkten; es wird nichts eingezeichnet</td></tr>
+          <tr><td>Folie</td><td>blendet alles Eingezeichnete aus und wieder ein. Ausgeblendet fehlt es auch in der PDF.</td></tr>
+          <tr><td>↶ Rückgängig</td><td>nimmt die letzten Änderungen an Folie, Markern, Memos und Terminen zurück (auch Strg+Z). Nach einer Übernahme und nach dem Neuladen beginnt die Liste neu.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>„Fertig“</strong> (oder Eingabetaste, Doppelklick) schließt eine Linie oder Fläche ab, <strong>„Abbrechen“</strong> (oder Esc) verwirft sie. Strg+Z nimmt beim Zeichnen den letzten Punkt zurück.</li>
+        <li>Ist etwas ausgewählt, erscheint ein Fenster für Beschriftung, Größe, Drehung und Farbe. <strong>„Zeichen tauschen“</strong> behält Platz und Beschriftung,
+          <strong>„Duplizieren“</strong> legt eine Kopie daneben, <strong>„Löschen“</strong> (oder Entf) entfernt.</li>
+        <li>Bei Linien und Flächen lassen sich die Punkte ziehen; die kleinen Punkte dazwischen fügen neue ein, ein Doppelklick auf einen Punkt entfernt ihn.</li>
+        <li>Nicht angeboten werden die Zeichen der 1. und 2. Bergungsgruppe und der FGr Beleuchtung samt Führungskräften sowie acht Vorlagen „Bedingung …“.</li>
+      </ul>
+      <p>Die <strong>Legende</strong> entsteht von selbst aus dem, was auf der Karte eingezeichnet ist.</p>
+    </section>
+
+    <section class="karte" id="uebernehmen">
+      <h2>4. Daten aus den anderen Apps übernehmen</h2>
+      <h3>Auf demselben Gerät</h3>
+      <p>In „Schadenkonten“, „Memo“, „Kräfteübersicht“ oder „Führungsharke“ <strong>„→ An Lagekarte übergeben“</strong> tippen. Ist die Lagekarte schon in einem Tab geöffnet,
+        kommen die Daten dort an, sonst öffnet sie sich in einem neuen Tab.</p>
+      <h3>Als PDF, Datei, Link oder QR-Code</h3>
+      <p><strong>„⤒ Einlesen“</strong> tippen, oder die Datei einfach auf die Seite ziehen:</p>
+      <ul>
+        <li><strong>„🗎 Datei, PDF oder Bild wählen“</strong>: PDF oder Sicherungsdatei aus einer der Apps, auch mehrere auf einmal, oder ein Foto eines QR-Codes.</li>
+        <li><strong>„📷 Kamera starten“</strong>: QR-Codes nacheinander vor die Kamera halten (<strong>„■ Kamera stoppen“</strong> beendet sie).</li>
+        <li>In das Feld einen Link einfügen oder hineintippen und mit dem Handscanner scannen.</li>
+        <li><strong>„Schließen“</strong> beendet das Einlesen; Übernommenes bleibt.</li>
+      </ul>
+      <p>PDFs der Schadenkonten, die vor der Einführung der Lagekarte erstellt wurden, enthalten keine Daten und lassen sich nicht einlesen. Dann die Sicherungsdatei oder eine neue PDF nehmen.</p>
+      <h3>Was beim Übernehmen passiert</h3>
+      <ul>
+        <li><strong>Schadenkonten</strong> erscheinen rechts, nach Nummer geordnet. Ist ein Konto schon da, wird sein Inhalt aktualisiert; der Marker bleibt an seiner Stelle.</li>
+        <li><strong>Memos</strong> kommen hinzu, schon vorhandene doppeln sich nicht. ✕ nimmt ein Memo aus der Lagekarte.</li>
+        <li><strong>Kräfteübersicht</strong> und <strong>Führungsharke</strong> ersetzen jeweils die vorherige.</li>
+        <li>Ist hier noch kein Einsatz eingetragen, wird dessen Name übernommen. Gehören die Daten zu einem anders benannten Einsatz, weist die App darauf hin.</li>
+        <li>Änderungen in den anderen Apps kommen erst mit der nächsten Übergabe an.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="konten">
+      <h2>5. Schadenkonten auf der Karte</h2>
+      <ol>
+        <li>Rechts beim Schadenkonto <strong>„Auf Karte setzen“</strong> tippen.</li>
+        <li>Auf die Schadenstelle in der Karte tippen. Dort erscheint der rote Marker mit der Nummer des Kontos.</li>
+      </ol>
+      <ul>
+        <li>Der Marker lässt sich verschieben. Antippen zeigt das Schadenkonto in Kurzform.</li>
+        <li><strong>„Auf Karte zeigen“</strong> springt zum Marker, <strong>„Blatt“</strong> zeigt das vollständige Schadenkonto.</li>
+        <li><strong>„Von der Karte nehmen“</strong> (im Fenster des Markers) entfernt nur den Marker, <strong>„Entfernen“</strong> das Konto aus der Lagekarte. In der App „Schadenkonten“ bleibt es erhalten.</li>
+        <li>Über der Liste steht, wie viele Konten noch nicht auf der Karte sind.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="termine">
+      <h2>6. Wichtig / Termine</h2>
+      <p><strong>„+ Eintrag“</strong> legt eine Zeile an: links die Uhrzeit (<code>hhmm</code>, freiwillig), rechts der Text. Die Eingabetaste legt die nächste Zeile an, ✕ entfernt eine.</p>
+    </section>
+
+    <section class="karte" id="geraete">
+      <h2>7. Andere Geräte verbinden</h2>
+      <p>Laufen „Schadenkonten“, „Memo“, „Kräfteübersicht“ oder „Führungsharke“ auf einem anderen PC, wird jede App einmal mit einem kurzen Code verbunden. Beide Geräte brauchen Internet; ohne Internet siehe <a href="#ohne-internet">unten</a>.</p>
+      <ol>
+        <li>Hier <strong>„⇆ Geräte verbinden“</strong> tippen. Es erscheint ein Code mit 6 Zeichen, z. B. <code>K7M-4PX</code>. Er gilt 10 Minuten und für eine Verbindung; <strong>„Neuer Code“</strong> erzeugt den nächsten.</li>
+        <li>Auf dem anderen Gerät in der App <strong>„⇆ Mit Lagekarte verbinden“</strong> tippen, Code und Gerätename eingeben.</li>
+        <li>Hier <strong>„Zulassen“</strong> tippen (oder <strong>„Ablehnen“</strong>).</li>
+      </ol>
+      <ul>
+        <li>Was das andere Gerät übergibt, liegt danach im <strong>Posteingang</strong> über der Lagekarte. <strong>„Übernehmen“</strong> trägt es ein,
+          <strong>„PDF ansehen“</strong> zeigt es vorher, <strong>„Verwerfen“</strong> löscht es hier. <strong>„Alle übernehmen“</strong> trägt alles ein.</li>
+        <li>Die Geräte verbinden sich nach dem Neuladen von selbst wieder, solange die Lagekarte geöffnet ist. In der Liste „Verbundene Geräte“ lässt sich eine Verbindung wieder entfernen.</li>
+      </ul>
+      <h3 id="ohne-internet">„Ohne Internet koppeln“</h3>
+      <p>Sind beide Geräte im selben WLAN, geht es auch ohne Internet. Auf jedem Gerät wird einmal ein QR-Code oder eine Datei des anderen eingelesen.</p>
+      <ol>
+        <li>Auf dem anderen Gerät „⇆ Mit Lagekarte verbinden“ und „Ohne Internet koppeln“ tippen. Es zeigt einen QR-Code, der sich auch als Datei speichern lässt.</li>
+        <li>Hier „⇆ Geräte verbinden“ und „Ohne Internet koppeln“ tippen und diesen Code einlesen: mit der Kamera, über <strong>„🗎 Datei oder Bild wählen“</strong> oder mit dem Handscanner.</li>
+        <li>Hier erscheint die Antwort. Sie auf dem anderen Gerät einlesen, als QR-Code oder über <strong>„⤓ Als Datei speichern“</strong>, z. B. mit einem USB-Stick.</li>
+      </ol>
+      <ul>
+        <li>Die Verbindung gilt, bis eine der beiden Apps neu geladen oder geschlossen wird. Danach neu koppeln. <strong>„Neu beginnen“</strong> startet den Vorgang von vorn.</li>
+        <li>Das WLAN muss Verbindungen zwischen Geräten erlauben; Gastnetze sperren sie oft.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="pdf">
+      <h2>8. PDF</h2>
+      <ul>
+        <li><strong>„⤓ PDF“</strong> speichert den jetzigen Stand: Blatt 1 ist die ganze Lagekarte in <strong>DIN A3 quer</strong>, danach folgt jedes Schadenkonto als volles Blatt in <strong>DIN A4 hoch</strong>.</li>
+        <li>Gezeigt wird der Kartenausschnitt, der am Bildschirm zu sehen ist. Durch das andere Seitenverhältnis ist am Rand etwas mehr zu sehen.</li>
+        <li>Passt ein Bereich nicht auf Blatt 1, steht dort, wie viel fehlt. Schadenkonten folgen immer vollständig auf den weiteren Blättern.</li>
+        <li>Lassen sich Kartenteile nicht laden, entsteht die PDF trotzdem; die App weist darauf hin.</li>
+        <li>Die PDF enthält die Lage zusätzlich als Daten (eingebettete Datei <code>tz-lagekarte.json</code>). Über „⤒ Einlesen“ lässt sich der Stand wieder öffnen, immer als zusätzliche Lage.</li>
+        <li>Dateiname: <code>Lagekarte_Hochwasser_161534DEZ26.pdf</code> (Einsatz, Stand).</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="etb">
+      <h2>9. Übergabe an das Einsatztagebuch</h2>
+      <ul>
+        <li><strong>„→ An ETB übergeben“</strong> erzeugt die PDF und übergibt sie als Anlage. Im Einsatztagebuch ist der Eintrag dann vorbereitet; festgeschrieben wird er dort erst mit „Eintragen“.</li>
+        <li>Das lässt sich beliebig oft wiederholen, z. B. zu jeder Lagebesprechung. Jeder Zwischenstand wird eine eigene Anlage.</li>
+        <li>Ist das Einsatztagebuch schon in einem Tab geöffnet, geht der Stand dorthin, sonst öffnet es sich neu.</li>
+        <li>Läuft das Einsatztagebuch auf einem anderen PC: dort „⇆ Geräte verbinden“ tippen, hier <strong>„⇆ Mit ETB verbinden“</strong>, den Code und einen Gerätenamen eingeben und
+          <strong>„Verbinden“</strong> tippen. Danach legt „→ An ETB übergeben“ den Stand in den Posteingang des Einsatztagebuchs.</li>
+        <li>Ist es nicht erreichbar, wurde nichts übergeben. Im selben Fenster gibt es <strong>„Erneut versuchen“</strong>, <strong>„Auf diesem Gerät übergeben“</strong> und <strong>„Verbindung trennen“</strong>.</li>
+        <li>Ohne Internet geht es auch hier mit „Ohne Internet koppeln“, Ablauf wie <a href="#ohne-internet">oben</a>.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="lagen">
+      <h2>10. Mehrere Lagen, Sicherung, Löschen</h2>
+      <ul>
+        <li><strong>„☰ Lagen“</strong> zeigt alle Lagekarten auf dem Gerät, die zuletzt geänderte oben. Antippen öffnet sie.</li>
+        <li><strong>„+ Neue Lage“</strong> legt eine leere an. Die Karte bleibt am selben Ort.</li>
+        <li><strong>„⤓ Alle als Datei sichern“</strong> speichert alle Lagen in einer Datei. Zurück kommen sie über „⤒ Einlesen“.</li>
+        <li><strong>„Löschen“</strong> entfernt eine Lage nach Rückfrage von diesem Gerät.</li>
+        <li><strong>„← Alle Apps“</strong> führt zur Startseite der TZ-Apps.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="darstellung">
+      <h2>11. Darstellung hell/dunkel</h2>
+      <p>Oben im Kopf schaltet <strong>„Darstellung: Automatisch“</strong> bei jedem Tippen weiter: Automatisch, Hell, Dunkel. Die Lagekarte selbst und die PDF bleiben immer hell.</p>
+    </section>
+
+    <section class="karte" id="wichtig">
+      <h2>12. Wichtig zu wissen</h2>
+      <ul>
+        <li>Die Daten liegen <strong>nur im Browser dieses Geräts</strong>. Werden die Browserdaten gelöscht oder wird im privaten Modus gearbeitet, sind sie weg. Deshalb wichtige Stände als PDF oder Datei sichern.</li>
+        <li><strong>Ohne Internet:</strong> Die App startet nach dem ersten Aufruf auch ohne Internet, alle Eintragungen sind da. Beim Kartenbild gibt es einen Unterschied:
+          Angesehene Ausschnitte von <strong>basemap.de</strong> speichert die App (bis zu 2000 Kartenteile). Bei <strong>OpenStreetMap</strong> untersagen das die Nutzungsregeln; ein geladener Ausschnitt
+          bleibt sichtbar, solange die Seite offen ist, danach nur so lange, wie der Browser ihn selbst aufhebt. Ist ein Ausfall absehbar, den Einsatzraum vorher mit basemap.de in den nötigen Zoomstufen ansehen.</li>
+        <li><strong>Abgerufene Dienste:</strong> Kartenbilder von OpenStreetMap bzw. basemap.de, Wetter von Bright Sky (Daten des Deutschen Wetterdienstes), Adresssuche von Nominatim (OpenStreetMap), Verbindung zweier Geräte über PeerJS.
+          Diese Dienste erfahren den Kartenausschnitt, die Koordinate für das Wetter (auf etwa einen Kilometer gerundet) oder den Suchtext. Einträge, Schadenkonten, Memos und Kräfte werden nicht an sie übertragen.</li>
+        <li>In der PDF stehen Namen, Rufnummern und Funkangaben lesbar. Nur an Empfänger weitergeben, die sie kennen dürfen.</li>
+        <li>Datum und Uhrzeit kommen von der Uhr des Geräts. Sie sollte richtig gehen.</li>
+        <li>In der PDF stehen nur Schriftzeichen, die die Standardschrift kennt; z. B. Emojis werden ersetzt.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <a href="./">Lagekarte</a> ·
+    <a href="https://github.com/lukas2138/tz-app-lagekarte" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>
