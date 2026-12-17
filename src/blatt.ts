@@ -339,7 +339,7 @@ export async function blattSvg(k: Schadenkonto, opt: BlattOptionen = {}): Promis
   const lg = 14.04 * PT;
   const lx = 170.04 * PT;
   t.push(text(lx, 297 - 799.88 * PT, lg, 'Schadenstelle', { fett: true, farbe: GRAU }));
-  t.push(text(lx, 297 - 728.84 * PT, lg, 'Einsatzleiter', { fett: true, farbe: GRAU }));
+  t.push(text(lx, 297 - 728.84 * PT, lg, 'Führungskraft', { fett: true, farbe: GRAU }));
   t.push(text(lx, 297 - 693.56 * PT, lg, 'Fm-Verbindung', { fett: true, farbe: GRAU }));
 
   // Spaltenüberschriften (18 pt)
