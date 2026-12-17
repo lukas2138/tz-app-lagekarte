@@ -5,7 +5,7 @@ import { datenEinbetten } from '../src/pdfdaten';
 import { hatInhalt, leereLage, normalisieren } from '../src/typen';
 import { uebernehmen } from '../src/uebernahme';
 import { koordinateLesen, nachUtm, utmText, vonUtm } from '../src/utm';
-import { beaufort, himmelsrichtung } from '../src/wetter';
+import { beaufort, himmelsrichtung, wetterLesen } from '../src/wetter';
 import { PDFDocument } from 'pdf-lib';
 
 const bytes = (o: unknown): Uint8Array => new TextEncoder().encode(JSON.stringify(o));
@@ -54,7 +54,15 @@ describe('Maße', () => {
   });
   it('Wind', () => {
     expect([0.5, 45, 66, 130].map(beaufort)).toEqual([0, 6, 8, 12]);
-    expect([0, 230, 359].map(himmelsrichtung)).toEqual(['N', 'SW', 'N']);
+    expect([0, 230, 359].map(himmelsrichtung)).toEqual(['Nord', 'Südwest', 'Nord']);
+  });
+  it('Wetter nennt immer die Windrichtung oder dass sie fehlt', () => {
+    const text = (w: object): string | undefined => wetterLesen({ weather: { temperature: 4.2, condition: 'rain', ...w } })?.text;
+    expect(text({ wind_speed_10: 45, wind_direction_10: 230, wind_gust_speed_10: 66 })).toBe('4 °C, Regen, Wind aus Südwest (230°), 6 Bft (Böen 8)');
+    expect(text({ wind_speed_10: 15, wind_direction_10: 0 })).toBe('4 °C, Regen, Wind aus Nord (0°), 3 Bft');
+    expect(text({ wind_speed_10: 15, wind_direction_10: null, wind_direction_30: 90 })).toContain('aus Ost (90°)');
+    expect(text({ wind_speed_10: 15 })).toBe('4 °C, Regen, Wind Richtung unbekannt, 3 Bft');
+    expect(text({ wind_speed_10: 0 })).toBe('4 °C, Regen, windstill');
   });
 });
 

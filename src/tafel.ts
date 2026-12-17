@@ -28,7 +28,8 @@ function messen(t: string, g: number): number {
 }
 
 export function leisteRendern(l: Lage): void {
-  $('w-text').textContent = l.wetter?.text ?? 'eintragen';
+  // Zahl und Einheit nicht auf zwei Zeilen trennen
+  $('w-text').textContent = l.wetter?.text.replace(/(\d) (?=°C|Bft)/g, '$1\u00a0') ?? 'eintragen';
   const w = l.wetter;
   $('w-kopf').textContent = `Wetter am Einsatzort${w ? ` (${w.quelle === 'hand' ? 'von Hand' : 'DWD'}${w.zeit ? `, ${uhrzeit(w.zeit)}` : ''})` : ''}`;
   $('btn-wetter').title = w?.quelle === 'internet' ? `Messstelle ${w.ort}, ${klartext(w.zeit)}. Tippen für weitere Angaben.` : 'Wetter aus dem Internet laden oder von Hand eintragen';

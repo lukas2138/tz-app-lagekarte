@@ -14,7 +14,7 @@ Die ausführliche Bedienungsanleitung steht in der App unter **„Anleitung“**
 - **Folie**: 992 taktische Zeichen, Linien (auch als Pfeil), Flächen, Einsatzraum, Kreise, Texte; Messen; Rückgängig.
 - **Übernahme** aus Schadenkonten, Memo, Kräfteübersicht und Führungsharke: per Knopf auf demselben Gerät, von einem anderen Gerät (kurzer Code oder ohne Internet), als PDF, Datei, Link oder QR-Code.
 - **Nummernmarker** für Schadenkonten, von Hand gesetzt; bei erneuter Übergabe bleibt der Marker.
-- **Wetter** am Einsatzort vom Deutschen Wetterdienst über Bright Sky, auch von Hand.
+- **Wetter** am Einsatzort mit Windrichtung und Windstärke vom Deutschen Wetterdienst über Bright Sky, auch von Hand.
 - **PDF**: Lagekarte in DIN A3 quer, jedes Schadenkonto dahinter als Blatt in DIN A4 hoch. Die Daten sind als `tz-lagekarte.json` eingebettet und lassen sich wieder einlesen.
 - **Übergabe an das Einsatztagebuch** als Anlage, auf demselben oder einem anderen Gerät.
 

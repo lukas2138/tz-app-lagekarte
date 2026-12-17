@@ -5,7 +5,8 @@ import type { Punkt, Wetter } from './typen';
 
 const ADRESSE = 'https://api.brightsky.dev/current_weather';
 
-const RICHTUNGEN = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] as const;
+const RICHTUNGEN = ['Nord', 'Nordost', 'Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest'] as const;
+/** Richtung, aus der der Wind kommt (meteorologische Angabe) */
 export const himmelsrichtung = (grad: number): string => RICHTUNGEN[Math.round((((grad % 360) + 360) % 360) / 45) % 8] ?? '';
 
 /** obere Grenzen der Beaufort-Stufen 0 bis 11 in km/h */
@@ -39,7 +40,9 @@ export function wetterLesen(o: unknown): Wetter | null {
     const b = beaufort(wind);
     const boe = zahl(w.wind_gust_speed_10) ?? zahl(w.wind_gust_speed_30) ?? zahl(w.wind_gust_speed_60);
     const bb = boe === null ? 0 : beaufort(boe);
-    teile.push(b === 0 ? 'windstill' : `Wind ${richtung === null ? '' : himmelsrichtung(richtung) + ' '}${b}${bb >= 6 && bb > b ? ` (Böen ${bb})` : ''} Bft`);
+    const boeen = bb >= 6 && bb > b ? ` (Böen ${bb})` : '';
+    const woher = richtung === null ? 'Richtung unbekannt' : `aus ${himmelsrichtung(richtung)} (${Math.round(richtung)}°)`;
+    teile.push(b === 0 ? 'windstill' : `Wind ${woher}, ${b} Bft${boeen}`);
   }
   if (!teile.length) return null;
   const q = (a.sources ?? []).find((s) => s.id === w.source_id) ?? a.sources?.[0];
