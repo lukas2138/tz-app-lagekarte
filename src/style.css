@@ -453,6 +453,7 @@ button.l-feld strong { white-space: normal; max-width: 26rem; }
 .zeichen-klein { width: 74px; height: 54px; background: #fff; border-radius: 4px; padding: 3px; }
 .zeichen-klein svg { width: 100%; height: 100%; display: block; }
 .blatt { background: #fff; border: 1px solid var(--linie); min-height: 12rem; }
+.blatt > div + div { border-top: 8px solid var(--linie); }
 .blatt svg { width: 100%; height: auto; display: block; }
 .schalter { font-size: .88rem; }
 .merke { margin: 0; }

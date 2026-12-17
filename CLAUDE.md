@@ -41,6 +41,7 @@ PDF-Ausgabe, Übernahme, Übergabe, Grenzen oder Verhalten **wird `anleitung.htm
 Änderungen immer in allen beteiligten Repos (dort jeweils `src/lagekarte.ts`).
 
 - Daten: PDF mit eingebetteter Datei `tz-schadenkonten.json`, `tz-memo.json`, `tz-kraefteuebersicht.json` bzw. `tz-fuehrungsharke.json`.
+- Schadenkonten kommen bei der direkten Übergabe als Sicherungsdaten (JSON) statt als PDF; `ausBytes` liest beides. Im Posteingang zeigt „Blätter ansehen“ sie deshalb in der App an (Issue #6).
 - Neuer Tab: `https://lagekarte.tz-lehrte.de/#<app>-empfang` (`schadenkonten`, `memo`, `kraefteuebersicht`, `fuehrungsharke`). Die Lagekarte meldet `{ art: 'tz-lagekarte-bereit' }` an
   `window.opener`, erhält `{ art: 'tz-<app>', name, pdf }` und antwortet `{ art: 'tz-lagekarte-ergebnis', ok, text }`.
 - Bereits geöffneter Tab: unsichtbares iframe `bruecke.html`. Nachrichten `tz-lagekarte-suchen`, `tz-<app>` → `tz-lagekarte-bruecke-bereit`, `tz-lagekarte-tabs`,

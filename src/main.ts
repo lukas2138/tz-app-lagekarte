@@ -5,12 +5,14 @@ import { geraeteVerbinden } from './empfang';
 import { etbGeraet } from './etb/geraete';
 import { ETB_ADRESSE, ETB_FENSTER, EtbBruecke, anEtbUebergeben } from './etb/uebergabe';
 import { flaeche, flaecheText, laenge, laengeText, mitte, entfernung } from './geo';
+import { nachNummer } from './inhalt';
 import { KANAL, NACHRICHT, herkunftErlaubt, type KanalNachricht } from './kanal';
 import { Karte, type Werkzeug } from './karte';
 import { APP_NAME, istQuelle, type Dokument, type Geraet, type QuelleApp } from './kopplung';
 import { dateiName, pdfErzeugen } from './pdf';
 import * as posteingang from './posteingang';
 import { KameraLeser, codeAusDatei, kameraVerfuegbar } from './qrleser';
+import type { Schadenkonto } from './quellen/konto';
 import * as speicher from './speicher';
 import { alleRendern, esc, kontoKurz, kontenRendern, legendeRendern, leisteRendern, memosRendern, termineRendern } from './tafel';
 import './thema';
@@ -458,6 +460,23 @@ $('wd-form').addEventListener('submit', (ev) => {
 
 // ---------- Schadenkonten, Memos, Termine ----------
 
+let blattAufruf = 0;
+/** Schadenkonten als vollständige Blätter untereinander im Fenster anzeigen */
+async function blaetterZeigen(titel: string, konten: Schadenkonto[]): Promise<void> {
+  const aufruf = ++blattAufruf;
+  $('blatt-titel').textContent = titel;
+  $('blatt').innerHTML = '';
+  dialog('dlg-blatt').showModal();
+  for (const k of konten) {
+    const svg = await blattAnzeige(k);
+    // inzwischen etwas anderes geöffnet
+    if (aufruf !== blattAufruf) return;
+    const el = document.createElement('div');
+    el.innerHTML = svg;
+    $('blatt').append(el);
+  }
+}
+
 function kontoAktion(id: string, aktion: string): void {
   const k = aktiv.konten.find((e) => e.konto.id === id);
   if (!k) return;
@@ -471,10 +490,7 @@ function kontoAktion(id: string, aktion: string): void {
       $('karte').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       return;
     case 'blatt':
-      $('blatt-titel').textContent = `Schadenkonto ${k.konto.nr}`;
-      $('blatt').innerHTML = '';
-      dialog('dlg-blatt').showModal();
-      blattAnzeige(k.konto).then((svg) => ($('blatt').innerHTML = svg), fehler);
+      void blaetterZeigen(`Schadenkonto ${k.konto.nr}`, [k.konto]).catch(fehler);
       return;
     case 'abnehmen':
       vorher();
@@ -771,7 +787,7 @@ async function postRendern(): Promise<void> {
   $('post-zahl').textContent = String(post.length);
   $('btn-post-alle').hidden = post.length < 2;
   $('post-liste').innerHTML = post
-    .map((p) => `<li data-h="${esc(p.h)}"><span class="post-text"><strong>${esc(p.titel)}</strong><small>${taktisch(p.zeit)} · von ${esc(p.geraet)}</small></span><span class="aktionen"><button class="knopf primaer" data-post="uebernehmen">Übernehmen</button><button class="knopf" data-post="ansehen">PDF ansehen</button><button class="knopf gefahr" data-post="verwerfen">Verwerfen</button></span></li>`)
+    .map((p) => `<li data-h="${esc(p.h)}"><span class="post-text"><strong>${esc(p.titel)}</strong><small>${taktisch(p.zeit)} · von ${esc(p.geraet)}</small></span><span class="aktionen"><button class="knopf primaer" data-post="uebernehmen">Übernehmen</button><button class="knopf" data-post="ansehen">${p.quelle === 'schadenkonten' ? 'Blätter ansehen' : 'PDF ansehen'}</button><button class="knopf gefahr" data-post="verwerfen">Verwerfen</button></span></li>`)
     .join('');
 }
 async function postUebernehmen(p: posteingang.Post): Promise<string> {
@@ -790,6 +806,10 @@ $('post-liste').addEventListener('click', (ev) => {
     if (b.dataset.post === 'uebernehmen') {
       melden(await postUebernehmen(p), 8000);
       await postRendern();
+    } else if (b.dataset.post === 'ansehen' && p.quelle === 'schadenkonten') {
+      // Schadenkonten kommen als Daten (Sicherungsformat), nicht als PDF: die Blätter zeichnet die App selbst
+      const f = await ausUebergabe(new Uint8Array(await p.pdf.arrayBuffer()), p.quelle);
+      if (f.art === 'schadenkonten') await blaetterZeigen(p.titel, [...f.konten].sort(nachNummer));
     } else if (b.dataset.post === 'ansehen') {
       const url = URL.createObjectURL(p.pdf);
       if (!window.open(url, '_blank')) herunterladen(p.pdf, `${p.titel}.pdf`);
