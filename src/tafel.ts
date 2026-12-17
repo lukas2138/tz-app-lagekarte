@@ -70,7 +70,7 @@ export function kontoKurz(k: KontoAufKarte): string {
   const schaeden = i.schaeden.map((s) => `<li>${bild(s.z, 30, 24)}<span>${s.n ? `<b>${esc(s.n)}</b> ` : ''}${mitUmbruch(s.t)}</span></li>`).join('');
   const kraefte = i.kraefte.length || i.staerke ? `${i.kraefte.map((z) => bild(z, 40, 27)).join('')}${staerkeHtml(i.staerke)}` : '<b>noch keine Kräfte</b>';
   return `<div class="konto-kopf"><span class="kreis rot">${esc(i.nr)}</span><span><strong>${esc(i.ort)}</strong>${i.zusatz ? `<br>${esc(i.zusatz)}` : ''}</span></div>
-    <div><b>EL</b> ${esc(i.el || 'offen')}${i.fm ? `<br><b>Fm</b> ${esc(i.fm)}` : ''}</div>
+    <div><b>Führungskraft</b> ${esc(i.el || 'offen')}${i.fm ? `<br><b>Fm</b> ${esc(i.fm)}` : ''}</div>
     ${schaeden ? `<ul class="schaeden">${schaeden}</ul>` : ''}
     <div class="konto-kraefte">${kraefte}</div>`;
 }

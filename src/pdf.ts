@@ -292,7 +292,8 @@ function rechts(z: Zeichner, l: Lage, x: number, y: number, b: number, h: number
       oy += zeile;
     }
     ty = Math.max(ky + 38 * s, oy - 4 * s);
-    const zeilen = [k.el ? `EL ${k.el}` : 'EL offen', k.fm ? `Fm ${k.fm}` : ''].filter(Boolean);
+    // die Spalte ist schmal: Name der Führungskraft notfalls auf zwei Zeilen statt gekürzt
+    const zeilen = [...z.umbruch(`Führungskraft ${k.el || 'offen'}`, innen, g, false, 2), k.fm ? `Fm ${k.fm}` : ''].filter(Boolean);
     for (const t of zeilen) {
       ty += zeile;
       const yy = ty;
